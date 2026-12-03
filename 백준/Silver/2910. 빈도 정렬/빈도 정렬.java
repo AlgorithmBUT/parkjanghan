@@ -3,22 +3,23 @@ import java.io.*;
 
 public class Main {
 	
-	public static class Unit {
-		int num;
-		// 1 : 3 - 숫자 1이 3번 등장
-		int count = 0;
+	public static class Unit implements Comparable<Unit> {
+		int num;	// 숫
+		int count;	// 등장 횟수
+		int order;
 		
-		// 1 : 2 - 숫자 1이 2번째로 먼저 등장함
-		int time;
-		
-		public Unit (int num, int count, int time) {
+		public Unit(int num, int count, int order) {
 			this.num = num;
 			this.count = count;
-			this.time = time;
+			this.order = order;
 		}
 		
+		@Override
+		public int compareTo(Unit other) {
+			if (this.count == other.count) return Integer.compare(this.order, other.order);
+			return Integer.compare(other.count, this.count);
+		}
 	}
-	
 	public static void main(String[] args) throws IOException {
 		BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 		StringTokenizer st = new StringTokenizer(br.readLine());
@@ -28,45 +29,31 @@ public class Main {
 		st = new StringTokenizer(br.readLine());
 		
 		Map<Integer, Unit> map = new HashMap<>();
-		int timeCount = 1;
+		
+		int orderCount = 1;
 		
 		for (int i = 0; i < N; i++) {
-			// 1. 인풋 받기
 			int num = Integer.parseInt(st.nextToken());
-			Unit unit;
 			
-			// 2. 처음 방문한 숫자일 경우 몇 번째로 새로운 숫자인지 맵에 저장
-			if (!map.containsKey(num)) {
-				unit = new Unit(num, 1, timeCount++);
-				map.put(num,unit);
-			} else {
-				unit = map.get(num);
+			if (map.containsKey(num)) {
+				Unit unit = map.get(num);
 				unit.count++;
+				
+			} else {
+				Unit unit = new Unit(num, 1, orderCount++);
+				map.put(num, unit);
 			}
 		}
 		
-		List<Unit> unitList = new ArrayList<>();
-		
-		for (Map.Entry<Integer, Unit> entry : map.entrySet()) {
-			unitList.add(entry.getValue());
-		}
-		
-		unitList.sort((a, b) -> {
-			if (a.count == b.count) {
-				return Integer.compare(a.time, b.time);
-			}
-			
-			return -Integer.compare(a.count, b.count);
-		});
+		List<Unit> unitList = new ArrayList<>(map.values());
+		Collections.sort(unitList);
 		
 		StringBuilder sb = new StringBuilder();
-		
 		for (Unit unit : unitList) {
 			for (int i = 0; i < unit.count; i++) {
 				sb.append(unit.num).append(" ");
 			}
 		}
-		
-		System.out.println(sb.toString());
+		System.out.println(sb.toString().trim());
 	}
 }
